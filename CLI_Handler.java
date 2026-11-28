@@ -40,7 +40,7 @@ public class CLI_Handler implements UserInterface{
                 {
                     System.out.println("Enter facultyID:");
                     String facultyId = scan.nextLine();
-                    Faculty faculty = department.getFacultyById(facultyId); //need to add this in same way as student
+                    Faculty faculty = department.findFaculty(facultyId); //need to add this in same way as student
                     if (faculty == null) {
                         System.out.println("FacultyID not found.");
                         continue;
@@ -110,7 +110,7 @@ public class CLI_Handler implements UserInterface{
                             }
                             System.out.println("Enter programme code:");
                             String progCode = scan.nextLine();
-                            Programme programme = department.getProgrammeByCode(progCode); // another one to make in department
+                            Programme programme = department.findProgramme(progCode); // another one to make in department
                             if (programme == null) {
                                 System.out.println("Programme not found.");
                                 continue;
@@ -142,7 +142,7 @@ public class CLI_Handler implements UserInterface{
     private Student chooseStudent(Department department) {
         System.out.println("Enter student ID:");
         String studentId = scan.nextLine();
-        Student student = department.getStudentById(studentId);  //this method isn't current in
+        Student student = department.findStudent(studentId);
         if (student == null) {
             System.out.println("Student not found.");
         }
