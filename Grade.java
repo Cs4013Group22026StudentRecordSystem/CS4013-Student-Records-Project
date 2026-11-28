@@ -17,6 +17,5 @@ enum Grade{
     
     Grade(String grade){
       this.grade = grade;
-      
     }
 }
