@@ -1,5 +1,4 @@
 import java.util.Scanner;
-import java.io.IO;
 import java.io.IOException;
 
 /**
@@ -19,7 +18,6 @@ public class CLI_Handler implements UserInterface{
     /**
      * Runs student transcript system
      * @param department the department obj
-     * @throws IOException if an IO error occurs
      */
     @Override
     public void run(Department department)
@@ -73,7 +71,7 @@ public class CLI_Handler implements UserInterface{
                         }
                         try{
                           faculty.setResult(chosenStudent, grade);  
-                        } catch (IOException e){
+                        } catch (IllegalArgumentException e){
                             System.out.println("Error recording result:" + e.getMessage());
                         }
                     }
@@ -93,21 +91,33 @@ public class CLI_Handler implements UserInterface{
                             System.out.println("Enter student ID:");
                             String studentId = scan.nextLine();
                             Student studentAdd = new Student(name, studentId);
-                            department.addStudent(studentAdd);
+                            try{
+                                department.addStudent(studentAdd);
+                            } catch (IllegalArgumentException e){
+                                System.out.println("Error adding student:" + e.getMessage());
+                            }
                         } else if (Command2.equals("P")) {
                             System.out.println("Enter programme code:");
                             String progCode = scan.nextLine();
                             System.out.println("Enter programme name:");
                             String progName = scan.nextLine();
                             Programme programmeAdd = new Programme(progCode, progName);
-                            department.addProgramme(programmeAdd);
+                            try{
+                                department.addProgramme(programmeAdd);
+                            } catch(IllegalArgumentException e){
+                                System.out.println("Error adding programme " + e.getMessage());
+                            }
                         } else if (Command2.equals("M")) {
                             System.out.println("Enter module code:");
                             String moduleCode = scan.nextLine();
                             System.out.println("Enter module name:");
                             String moduleName = scan.nextLine();
                             Module moduleAdd = new Module(moduleCode, moduleName);
-                            department.addModule(moduleAdd);
+                            try{
+                                department.addModule(moduleAdd);
+                            } catch(IllegalArgumentException e){
+                                System.out.println("Error adding module " + e.getMessage());
+                            }
                         } else if (Command2.equals("RS")) {
                             Student student = chooseStudent(department);
                             if (student == null) {
@@ -120,7 +130,11 @@ public class CLI_Handler implements UserInterface{
                                 System.out.println("Programme not found.");
                                 continue;
                             }
-                            department.registerStudent(student, programme);
+                            try{
+                                department.registerStudent(student, programme);
+                            } catch(IllegalArgumentException e){
+                                System.out.println("Error registering student "+ e.getMessage());
+                            }
                         } else if (Command2.equals("PS")) {
                             Student student = chooseStudent(department);
                             if (student != null){
