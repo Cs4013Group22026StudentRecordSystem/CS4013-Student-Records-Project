@@ -1,17 +1,17 @@
-import java.util.Scanner;
 import java.io.IOException;
+import java.util.Scanner;
 
 /**
  * Handles the command line interface for the student transcript system.
  */
-public class CLI_Handler implements UserInterface{
+public class CLI_handler implements UserInterface{
     private Scanner scan;
 
     /**
      * Constructor 
      * Initialises the scanner
      */
-    public CLI_Handler() {
+    public CLI_handler() {
         scan = new Scanner(System.in);
     }
 
@@ -21,7 +21,7 @@ public class CLI_Handler implements UserInterface{
      * @throws IOException if an IO error occurs
      */
     @Override
-    public void run(Department department) throws IOException 
+    public void run(Department department)
     {
         boolean more = true;
         while(more) 
@@ -70,7 +70,12 @@ public class CLI_Handler implements UserInterface{
                             System.out.println("Input grade error");
                             continue;
                         }
+                        try{
                         faculty.setResult(chosenStudent, grade);
+                        System.out.println("Grade saved");
+                        } catch (IOException e){
+                            System.err.println("Could not save the grade: " + e.getMessage()); 
+                        }
                     }
                 }
                 else if(command.equals("D")) 

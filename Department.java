@@ -30,9 +30,6 @@ public class Department {
         if (source == null || source == this || !isEmpty()) {
             throw new IllegalArgumentException("Loaded state cannot be transferred.");
         }
-        for (Programme programme : source.programmes) {
-            programme.transferToDepartment(source, this);
-        }
         students.addAll(source.students);
         faculties.addAll(source.faculties);
         programmes.addAll(source.programmes);
@@ -148,7 +145,6 @@ public class Department {
                         "Programme contains a module not registered with this department.");
             }
         }
-        programme.attachToDepartment(this);
         programmes.add(programme);
     }
 

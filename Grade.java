@@ -1,4 +1,4 @@
-enum Grade{
+public enum Grade{
     A1("A1"),
     A2("A2"),
     B1("B1"),
@@ -17,6 +17,5 @@ enum Grade{
     
     Grade(String grade){
       this.grade = grade;
-      
     }
 }
