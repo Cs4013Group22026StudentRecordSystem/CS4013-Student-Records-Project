@@ -72,9 +72,9 @@ public class CLI_Handler implements UserInterface{
                         try{
                           faculty.setResult(chosenStudent, grade);  
                         } catch (IllegalArgumentException e){
-                            System.out.println("Error recording result:" + e.getMessage());
+                            System.out.println("Error recording result: " + e.getMessage());
                         } catch (IOException e){
-                            System.out.println("Error recording result:" + e.getMessage());
+                            System.out.println("Error recording result: " + e.getMessage());
                         }
                     }
                 }
@@ -107,7 +107,7 @@ public class CLI_Handler implements UserInterface{
                             try{
                                 department.addProgramme(programmeAdd);
                             } catch(IllegalArgumentException e){
-                                System.out.println("Error adding programme " + e.getMessage());
+                                System.out.println("Error adding programme: " + e.getMessage());
                             }
                         } else if (Command2.equals("M")) {
                             System.out.println("Enter module code:");
@@ -118,7 +118,7 @@ public class CLI_Handler implements UserInterface{
                             try{
                                 department.addModule(moduleAdd);
                             } catch(IllegalArgumentException e){
-                                System.out.println("Error adding module " + e.getMessage());
+                                System.out.println("Error adding module: " + e.getMessage());
                             }
                         } else if (Command2.equals("RS")) {
                             Student student = chooseStudent(department);
@@ -135,7 +135,7 @@ public class CLI_Handler implements UserInterface{
                             try{
                                 department.registerStudent(student, programme);
                             } catch(IllegalArgumentException e){
-                                System.out.println("Error registering student "+ e.getMessage());
+                                System.out.println("Error registering student: "+ e.getMessage());
                             }
                         } else if (Command2.equals("PS")) {
                             Student student = chooseStudent(department);
