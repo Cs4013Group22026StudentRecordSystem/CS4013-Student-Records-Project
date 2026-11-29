@@ -1,7 +1,7 @@
 public class Main {
     public static void main(String[] args) {
         Storable dataHandler = new CSV_handler();
-        UserInterface studentRecordsSystem = new CLI_Handler();
+        UserInterface studentRecordsSystem = new CLI_handler();
         Department csis = new Department();
         try{
         studentRecordsSystem.run(csis);
