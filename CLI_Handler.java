@@ -21,7 +21,7 @@ public class CLI_Handler implements UserInterface{
      * @throws IOException if an IO error occurs
      */
     @Override
-    public void run(Department department) throws IOException 
+    public void run(Department department)
     {
         boolean more = true;
         while(more) 
@@ -79,7 +79,7 @@ public class CLI_Handler implements UserInterface{
 
                     while (more2) {
                         System.out.println("S) Add Student, P)Add Programme, M)Add Module, ");
-                        System.out.println(" SP) Register Student to Programme, Q) Quit");
+                        System.out.println(" RS) Register Student to Programme, Q) Quit");
                         String Command2 = scan.nextLine().toUpperCase();
 
                         if (Command2.equals("S")) {
@@ -103,7 +103,7 @@ public class CLI_Handler implements UserInterface{
                             String moduleName = scan.nextLine();
                             Module moduleAdd = new Module(moduleCode, moduleName);
                             department.addModule(moduleAdd);
-                        } else if (Command2.equals("SP")) {
+                        } else if (Command2.equals("RS")) {
                             Student student = chooseStudent(department);
                             if (student == null) {
                                 continue;
