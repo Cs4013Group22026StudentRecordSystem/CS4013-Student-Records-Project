@@ -73,6 +73,8 @@ public class CLI_Handler implements UserInterface{
                           faculty.setResult(chosenStudent, grade);  
                         } catch (IllegalArgumentException e){
                             System.out.println("Error recording result:" + e.getMessage());
+                        } catch (IOException e){
+                            System.out.println("Error recording result:" + e.getMessage());
                         }
                     }
                 }
