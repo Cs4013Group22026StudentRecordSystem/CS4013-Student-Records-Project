@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.io.IO;
 import java.io.IOException;
 
 /**
@@ -70,7 +71,11 @@ public class CLI_Handler implements UserInterface{
                             System.out.println("Input grade error");
                             continue;
                         }
-                        faculty.setResult(chosenStudent, grade);
+                        try{
+                          faculty.setResult(chosenStudent, grade);  
+                        } catch (IOException e){
+                            System.out.println("Error recording result:" + e.getMessage());
+                        }
                     }
                 }
                 else if(command.equals("D")) 
@@ -79,7 +84,7 @@ public class CLI_Handler implements UserInterface{
 
                     while (more2) {
                         System.out.println("S) Add Student, P)Add Programme, M)Add Module, ");
-                        System.out.println(" RS) Register Student to Programme, Q) Quit");
+                        System.out.println(" RS) Register Student to Programme, PS) Progression Status, Q) Quit");
                         String Command2 = scan.nextLine().toUpperCase();
 
                         if (Command2.equals("S")) {
@@ -116,7 +121,13 @@ public class CLI_Handler implements UserInterface{
                                 continue;
                             }
                             department.registerStudent(student, programme);
-                        } else if (Command2.equals("Q")) {
+                        } else if (Command2.equals("PS")) {
+                            Student student = chooseStudent(department);
+                            if (student != null){
+                                System.out.println("Progression Status: "+ department.identifyProgressionStatus(student));
+                            }
+                            
+                        }else if (Command2.equals("Q")) {
                             more2 = false;
                         } else {
                             System.out.println("Invalid input. Try again");
