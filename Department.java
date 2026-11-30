@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -9,7 +10,12 @@ public class Department {
     private final ArrayList<Faculty> faculties = new ArrayList<>();
     private final ArrayList<Programme> programmes = new ArrayList<>();
     private final ArrayList<Module> modules = new ArrayList<>();
-
+    private final Storable storable;
+    
+    public Department(Storable storable){
+        this.storable = storable;
+    }
+    
     public ArrayList<Student> getStudents() {
         return new ArrayList<>(students);
     }
@@ -93,6 +99,11 @@ public class Department {
             throw new IllegalArgumentException("Student is null or already exists.");
         }
         students.add(student);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void addFaculty(Faculty faculty) {
@@ -101,6 +112,11 @@ public class Department {
             throw new IllegalArgumentException("Faculty is null or already exists.");
         }
         faculties.add(faculty);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void addFaculty(Faculty faculty, Module module) {
@@ -117,6 +133,11 @@ public class Department {
         }
         faculty.chooseAModuleToTeach(registeredModule);
         faculties.add(faculty);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void assignFacultyToModule(Faculty faculty, Module module) {
@@ -146,6 +167,11 @@ public class Department {
             }
         }
         programmes.add(programme);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void addModule(Module module) {
@@ -154,6 +180,11 @@ public class Department {
             throw new IllegalArgumentException("Module is null or already exists.");
         }
         modules.add(module);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void registerStudent(Student student, Programme programme) {
@@ -167,6 +198,11 @@ public class Department {
                     "Programme is not registered with this department.");
         }
         student.registerOnProgram(registeredProgramme);
+        try{
+            save();
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public double calculateSemesterQCA(Student student) {
@@ -183,6 +219,15 @@ public class Department {
 
     public void progress(Student student) {
         requireStudent(student).progress();
+    }
+    
+    public void load() throws IOException {
+        Department loaded = storable.read();
+        transferLoadedStateFrom(loaded);
+    }
+    
+    public void save() throws IOException {
+        storable.write(this);
     }
 
     private Student requireStudent(Student student) {

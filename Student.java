@@ -57,7 +57,7 @@ public class Student extends Person {
             return null;
         }
         for (Module module : programme.getModules()) {
-            if (moduleCode.equals(module.getCode())) {
+            if (moduleCode.equals(module.getCode())) { //moduleCode == module.getCode()
                 return module;
             }
         }

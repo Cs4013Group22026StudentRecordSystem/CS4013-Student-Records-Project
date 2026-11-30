@@ -26,6 +26,11 @@ public class CLI_handler implements UserInterface{
         boolean more = true;
         while(more) 
             {
+                 try{
+                    department.load();
+                } catch (IOException e){
+                    System.err.println(e.getMessage());
+                }
                 System.out.println("S)tudent F)aculty D)epartment Q)uit");
                 String command = scan.nextLine().toUpperCase();
 
@@ -83,6 +88,7 @@ public class CLI_handler implements UserInterface{
                     boolean more2 = true;
 
                     while (more2) {
+                       
                         System.out.println("S) Add Student, P)Add Programme, M)Add Module, ");
                         System.out.println(" SP) Register Student to Programme, Q) Quit");
                         String Command2 = scan.nextLine().toUpperCase();

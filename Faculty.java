@@ -8,7 +8,6 @@ import java.util.ArrayList;
 public class Faculty extends Person {
     private Module module;
     private ArrayList<Student> students;
-    private final Storable storable;
 
     /**
      * Creates a faculty member with no module assigned.
@@ -16,12 +15,8 @@ public class Faculty extends Person {
      * @param name     the faculty member's name
      * @param personId the faculty member's unique identifier
      */
-    public Faculty(String name, String personId, Storable storable) {
+    public Faculty(String name, String personId) {
         super(name, personId);
-        if (storable == null) {
-            throw new IllegalArgumentException("Storable cannot be null.");
-        }
-        this.storable = storable;
         this.students = new ArrayList<>();
     }
 
@@ -45,13 +40,6 @@ public class Faculty extends Person {
      *                                  grading has started
      */
     public void chooseAModuleToTeach(Module module) {
-        if (module == null) {
-            throw new IllegalArgumentException("Module cannot be null.");
-        }
-        if (this.module != null && this.module.getCode().equals(module.getCode())) {
-            throw new IllegalArgumentException(
-                    "This module is already assigned to this faculty member.");
-        }
         if (!students.isEmpty()) {
             throw new IllegalArgumentException(
                     "Cannot change module after students have been graded.");
@@ -76,19 +64,12 @@ public class Faculty extends Person {
         if (module == null) {
             throw new IllegalStateException("No module assigned to this faculty member.");
         }
-        if (student == null) {
-            throw new IllegalArgumentException("Student cannot be null.");
-        }
-        if (grade == null) {
-            throw new IllegalArgumentException("Grade cannot be null.");
-        }
         if (!isRegisteredForModule(student, module)) {
             throw new IllegalArgumentException(
                     "Student is not registered for this module.");
         }
         student.receiveGrade(grade, module);
         addStudent(student);
-        storable.update(student, module);
     }
 
     private boolean isRegisteredForModule(Student student, Module module) {
@@ -116,15 +97,6 @@ public class Faculty extends Person {
     public ArrayList<Student> getStudents() {
         return new ArrayList<>(students);
     }
-
-    public boolean addStudentOnModule(Student student) {
-        return false; // Placeholder implementation, to be completed based on specific requirements
-    }
-
-    public boolean removeStudentOnModule(Student student) {
-        return false; // Placeholder implementation, to be completed based on specific requirements
-    }
-
     /**
      * Generates a summary of the module this faculty member teaches and the
      * students they grade.

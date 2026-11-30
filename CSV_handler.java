@@ -80,7 +80,7 @@ public class CSV_handler implements Storable {
      */
     @Override
     public Department read() throws IOException {
-        Department loaded = new Department();
+        Department loaded = new Department(this);
         loadProgrammes(loaded);
         loadModules(loaded);
         loadProgrammeModules(loaded);
@@ -88,16 +88,12 @@ public class CSV_handler implements Storable {
         loadStudents(loaded);
         loadFacultyModules(loaded);
         loadResults(loaded);
-        department.transferLoadedStateFrom(loaded);
         return loaded;
     }
 
     private void loadProgrammes(Department department) throws IOException {
         for (String[] row : readRows("programs.csv", PROGRAMS_HEADER, 2)) {
             String code = required("programs.csv", row, 0);
-            if (department.findProgramme(code) != null) {
-                throw invalidRow("programs.csv", row, "duplicate programme code");
-            }
             department.addProgramme(new Programme(
                     code,
                     required("programs.csv", row, 1)));
@@ -107,9 +103,6 @@ public class CSV_handler implements Storable {
     private void loadModules(Department department) throws IOException {
         for (String[] row : readRows("modules.csv", MODULES_HEADER, 2)) {
             String code = required("modules.csv", row, 0);
-            if (department.findModule(code) != null) {
-                throw invalidRow("modules.csv", row, "duplicate module code");
-            }
             department.addModule(new Module(code, required("modules.csv", row, 1)));
         }
     }
@@ -117,10 +110,7 @@ public class CSV_handler implements Storable {
     private void loadFaculty(Department department) throws IOException {
         for (String[] row : readRows("faculty.csv", FACULTY_HEADER, 2)) {
             String id = required("faculty.csv", row, 0);
-            if (department.findFaculty(id) != null) {
-                throw invalidRow("faculty.csv", row, "duplicate faculty ID");
-            }
-            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id, this));
+            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id));
         }
     }
 
@@ -266,7 +256,6 @@ public class CSV_handler implements Storable {
         if (department == null) {
             throw new IllegalArgumentException("Department cannot be null.");
         }
-        checkRelationships(department);
         Files.createDirectories(dataDirectory);
 
         List<String> rows = new ArrayList<>();
@@ -317,7 +306,6 @@ public class CSV_handler implements Storable {
         writeRows("faculty_modules.csv", FACULTY_MODULES_HEADER, rows);
 
         writeResults(department);
-        this.department = department;
     }
 
     /**
@@ -352,21 +340,6 @@ public class CSV_handler implements Storable {
             throw new IllegalArgumentException("Module cannot be null.");
         }
         String studentId = student.getPersonId();
-        if (studentId == null || studentId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Student ID cannot be empty.");
-        }
-        if (department == null) {
-            throw new IllegalStateException(
-                    "Department must be loaded or written before updating grades.");
-        }
-        if (department.findStudent(studentId) != student) {
-            throw new IllegalArgumentException(
-                    "Student must belong to the current Department.");
-        }
-        if (department.findModule(module.getCode()) != module) {
-            throw new IllegalStateException(
-                    "Module must belong to the current Department.");
-        }
         Module studentModule = student.getRegisteredModule(module.getCode());
         if (studentModule == null || studentModule.getGrade() == null) {
             throw new IllegalArgumentException(
@@ -447,19 +420,6 @@ public class CSV_handler implements Storable {
         }
     }
 
-    private void requireEmptyDepartment(Department department) {
-        if (department == null) {
-            throw new IllegalArgumentException("Department cannot be null.");
-        }
-        if (!department.getProgrammes().isEmpty()
-                || !department.getModules().isEmpty()
-                || !department.getFaculties().isEmpty()
-                || !department.getStudents().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Department must be empty before loading persisted data.");
-        }
-    }
-
     private List<String[]> readRows(String filename, String header, int columns)
             throws IOException {
         Path file = dataDirectory.resolve(filename);
@@ -493,65 +453,6 @@ public class CSV_handler implements Storable {
         lines.add(header);
         lines.addAll(rows);
         Files.write(dataDirectory.resolve(filename), lines, StandardCharsets.UTF_8);
-    }
-
-    private void checkRelationships(Department department) {
-        List<Student> students = department.getStudents();
-        for (Programme programme : department.getProgrammes()) {
-            for (Module module : programme.getModules()) {
-                requireKnownModule(department, module);
-            }
-        }
-
-        for (Faculty faculty : department.getFaculties()) {
-            if (faculty.getModule() != null) {
-                requireKnownModule(department, faculty.getModule());
-            }
-            for (Student student : faculty.getStudents()) {
-                if (!students.contains(student)) {
-                    throw new IllegalStateException("Faculty refers to an unknown student.");
-                }
-            }
-        }
-
-        for (Student student : students) {
-            Programme studentProgramme = student.getProgramme();
-            if (studentProgramme == null) {
-                continue;
-            }
-            Programme template = department.findProgramme(studentProgramme.getCode());
-            if (template == null) {
-                throw new IllegalStateException(
-                        "Student refers to an unknown programme.");
-            }
-            for (Module studentModule : studentProgramme.getModules()) {
-                requireKnownModule(department, studentModule);
-                if (!hasModule(template, studentModule.getCode())) {
-                    throw new IllegalStateException(
-                            "Student programme copy contains an unknown module.");
-                }
-                if (studentProgramme.getModuleSemester(studentModule.getCode())
-                        != template.getModuleSemester(studentModule.getCode())) {
-                    throw new IllegalStateException(
-                            "Student programme copy has an inconsistent module semester.");
-                }
-            }
-        }
-    }
-
-    private void requireKnownModule(Department department, Module target) {
-        if (target == null || department.findModule(target.getCode()) == null) {
-            throw new IllegalStateException("A relationship refers to an unknown module.");
-        }
-    }
-
-    private boolean hasModule(Programme programme, String moduleCode) {
-        for (Module module : programme.getModules()) {
-            if (module.getCode().equals(moduleCode)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private String required(String filename, String[] row, int column)

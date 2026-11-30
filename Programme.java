@@ -27,7 +27,6 @@ public class Programme {
         if (module == null || module.getCode() == null) {
             throw new IllegalArgumentException("Module and module code are required.");
         }
-        // if this module is not in the department, we can do cascade effect to automatically add module
         if (semester < 1) {
             throw new IllegalArgumentException("Semester must be positive.");
         }
