@@ -5,7 +5,7 @@ import java.io.IOException;
  */
 public interface Storable {
     /** Loads persisted application data into the Department. */
-    void read(Department department) throws IOException;
+    Department read() throws IOException;
 
     /** Writes the current Department state. */
     void write(Department department) throws IOException;

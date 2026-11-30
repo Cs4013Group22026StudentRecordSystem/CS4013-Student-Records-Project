@@ -35,11 +35,12 @@ public class CSV_handler implements Storable {
     private static final String PROGRAM_MODULES_HEADER =
             "programmeCode,moduleCode,semester";
     private static final String FACULTY_MODULES_HEADER = "facultyId,moduleCode";
+    private static final String PROGRESSION_DECISION_HEADER = 
+            "student_id,academic_year,decision,repeat_module_code"; 
     private static final String MODULE_RESULTS_HEADER =
             "studentId,grade";
 
     private final Path dataDirectory;
-    private Department department;
 
     /**
      * Creates a handler that uses the {@code data/} directory relative to the
@@ -78,8 +79,7 @@ public class CSV_handler implements Storable {
      *         an unknown ID, code, or module
      */
     @Override
-    public void read(Department department) throws IOException {
-        requireEmptyDepartment(department);
+    public Department read() throws IOException {
         Department loaded = new Department();
         loadProgrammes(loaded);
         loadModules(loaded);
@@ -89,7 +89,7 @@ public class CSV_handler implements Storable {
         loadFacultyModules(loaded);
         loadResults(loaded);
         department.transferLoadedStateFrom(loaded);
-        this.department = department;
+        return loaded;
     }
 
     private void loadProgrammes(Department department) throws IOException {
