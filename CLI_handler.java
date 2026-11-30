@@ -1,17 +1,17 @@
-import java.util.Scanner;
 import java.io.IOException;
+import java.util.Scanner;
 
 /**
  * Handles the command line interface for the student transcript system.
  */
-public class CLI_Handler implements UserInterface{
+public class CLI_handler implements UserInterface{
     private Scanner scan;
 
     /**
      * Constructor 
      * Initialises the scanner
      */
-    public CLI_Handler() {
+    public CLI_handler() {
         scan = new Scanner(System.in);
     }
 
@@ -22,6 +22,13 @@ public class CLI_Handler implements UserInterface{
     @Override
     public void run(Department department)
     {
+        try {
+            department.load();
+        } catch (IOException e) {
+            System.err.println("Could not load department data: " + e.getMessage());
+            return;
+        }
+
         boolean more = true;
         while(more) 
             {
@@ -70,7 +77,8 @@ public class CLI_Handler implements UserInterface{
                             continue;
                         }
                         try{
-                          faculty.setResult(chosenStudent, grade);  
+                          department.setResult(faculty, chosenStudent, grade);
+                          saveDepartment(department);
                         } catch (IllegalArgumentException e){
                             System.out.println("Error recording result: " + e.getMessage());
                         } catch (IOException e){
@@ -95,6 +103,7 @@ public class CLI_Handler implements UserInterface{
                             Student studentAdd = new Student(name, studentId);
                             try{
                                 department.addStudent(studentAdd);
+                                saveDepartment(department);
                             } catch (IllegalArgumentException e){
                                 System.out.println("Error adding student:" + e.getMessage());
                             }
@@ -106,6 +115,7 @@ public class CLI_Handler implements UserInterface{
                             Programme programmeAdd = new Programme(progCode, progName);
                             try{
                                 department.addProgramme(programmeAdd);
+                                saveDepartment(department);
                             } catch(IllegalArgumentException e){
                                 System.out.println("Error adding programme: " + e.getMessage());
                             }
@@ -117,6 +127,7 @@ public class CLI_Handler implements UserInterface{
                             Module moduleAdd = new Module(moduleCode, moduleName);
                             try{
                                 department.addModule(moduleAdd);
+                                saveDepartment(department);
                             } catch(IllegalArgumentException e){
                                 System.out.println("Error adding module: " + e.getMessage());
                             }
@@ -134,6 +145,7 @@ public class CLI_Handler implements UserInterface{
                             }
                             try{
                                 department.registerStudent(student, programme);
+                                saveDepartment(department);
                             } catch(IllegalArgumentException e){
                                 System.out.println("Error registering student: "+ e.getMessage());
                             }
@@ -141,6 +153,7 @@ public class CLI_Handler implements UserInterface{
                             Student student = chooseStudent(department);
                             if (student != null){
                                 System.out.println("Progression Status: "+ department.identifyProgressionStatus(student));
+                                saveDepartment(department);
                             }
                             
                         }else if (Command2.equals("Q")) {
@@ -158,6 +171,14 @@ public class CLI_Handler implements UserInterface{
                 {
                     System.out.println("Invalid input. Try again.");
                 }
+            }
+    }
+
+    private void saveDepartment(Department department) {
+            try {
+                department.save();
+            } catch (IOException e) {
+                System.err.println("Could not save department data: " + e.getMessage());
             }
     }
 

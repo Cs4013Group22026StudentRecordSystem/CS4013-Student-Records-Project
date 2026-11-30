@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -9,6 +10,14 @@ public class Department {
     private final ArrayList<Faculty> faculties = new ArrayList<>();
     private final ArrayList<Programme> programmes = new ArrayList<>();
     private final ArrayList<Module> modules = new ArrayList<>();
+    private final Storable storable;
+
+    public Department(Storable storable) {
+        if (storable == null) {
+            throw new IllegalArgumentException("Storable cannot be null.");
+        }
+        this.storable = storable;
+    }
 
     public ArrayList<Student> getStudents() {
         return new ArrayList<>(students);
@@ -187,6 +196,34 @@ public class Department {
 
     public void progress(Student student) {
         requireStudent(student).progress();
+    }
+
+    void setResult(Faculty faculty, Student student, Grade grade)
+            throws IOException {
+        if (faculty == null || findFaculty(faculty.getPersonId()) != faculty) {
+            throw new IllegalArgumentException(
+                    "Faculty is not registered with this department.");
+        }
+        requireStudent(student);
+        Module module = faculty.getModule();
+        if (module == null || findModule(module.getCode()) != module) {
+            throw new IllegalArgumentException(
+                    "Faculty module is not registered with this department.");
+        }
+        faculty.recordResult(student, grade);
+        storable.update(this, student, module);
+    }
+
+    public void load() throws IOException {
+        if (!isEmpty()) {
+            throw new IllegalStateException(
+                    "Department must be empty before loading persisted data.");
+        }
+        transferLoadedStateFrom(storable.read());
+    }
+
+    public void save() throws IOException {
+        storable.write(this);
     }
 
     private Student requireStudent(Student student) {

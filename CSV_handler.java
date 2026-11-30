@@ -21,8 +21,7 @@ import java.util.stream.Stream;
  * file per module. Award and progression-decision CSV files are not currently
  * processed.
  *
- * <p>When reading, all records are first loaded into a temporary department and
- * transferred to the supplied department only after validation succeeds. A
+ * <p>When reading, all records are loaded into a new temporary department. A
  * missing or empty CSV file is treated as containing no records.
  *
  * @see Storable
@@ -40,8 +39,6 @@ public class CSV_handler implements Storable {
             "studentId,grade";
 
     private final Path dataDirectory;
-    private Department department;
-
     /**
      * Creates a handler that uses the {@code data/} directory relative to the
      * application's working directory.
@@ -64,24 +61,21 @@ public class CSV_handler implements Storable {
     }
 
     /**
-     * Loads CSV records into an empty department and rebuilds their relationships.
+     * Loads CSV records into a new department and rebuilds their relationships.
      *
      * <p>Loading proceeds from programmes and modules to their links, then
      * faculty and students, teaching assignments, and results. IDs and codes in
      * the relationship files must refer to records that have already been
-     * loaded. The supplied department is populated only after every file and
-     * relationship has been validated.
+     * loaded. The department is returned only after every file and relationship
+     * has been validated.
      *
-     * @param department the empty Department to populate
-     * @throws IllegalArgumentException if {@code department} is {@code null} or
-     *         is not empty
+     * @return the department populated from the CSV files
      * @throws IOException if a CSV has an invalid header or row, or refers to
      *         an unknown ID, code, or module
      */
     @Override
-    public void read(Department department) throws IOException {
-        requireEmptyDepartment(department);
-        Department loaded = new Department();
+    public Department read() throws IOException {
+        Department loaded = new Department(this);
         loadProgrammes(loaded);
         loadModules(loaded);
         loadProgrammeModules(loaded);
@@ -89,8 +83,7 @@ public class CSV_handler implements Storable {
         loadStudents(loaded);
         loadFacultyModules(loaded);
         loadResults(loaded);
-        department.transferLoadedStateFrom(loaded);
-        this.department = department;
+        return loaded;
     }
 
     private void loadProgrammes(Department department) throws IOException {
@@ -121,7 +114,7 @@ public class CSV_handler implements Storable {
             if (department.findFaculty(id) != null) {
                 throw invalidRow("faculty.csv", row, "duplicate faculty ID");
             }
-            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id, this));
+            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id));
         }
     }
 
@@ -318,34 +311,34 @@ public class CSV_handler implements Storable {
         writeRows("faculty_modules.csv", FACULTY_MODULES_HEADER, rows);
 
         writeResults(department);
-        this.department = department;
     }
 
     /**
      * Persists one student's current grade for a module without rewriting other
      * CSV files.
      *
-     * <p>The handler must already be associated with the student's department
-     * through {@link #read(Department)} or {@link #write(Department)}. If the
-     * student already has a row in that module's result file, the row is
-     * replaced; otherwise, a new row is appended. Other students' rows are
+     * <p>If the student already has a row in that module's result file, the row
+     * is replaced; otherwise, a new row is appended. Other students' rows are
      * preserved.
      *
+     * @param department the department that owns the student and module
      * @param student the student whose module grade changed
      * @param module the module whose result file should be updated
      * @throws IllegalArgumentException if either argument is {@code null}, the
      *         student has no recorded grade for the module, or the student does
-     *         not have a usable ID or does not belong to the associated
-     *         department
-     * @throws IllegalStateException if the handler has not been associated with
-     *         a department, or the module is not that department's registered
-     *         object
+     *         not have a usable ID or does not belong to the supplied department
+     * @throws IllegalStateException if the module is not registered with the
+     *         supplied department
      * @throws IOException if the existing result file is malformed, the module
      *         code cannot be used as a filename, or the result file cannot be
      *         written
      */
     @Override
-    public void update(Student student, Module module) throws IOException {
+    public void update(Department department, Student student, Module module)
+            throws IOException {
+        if (department == null) {
+            throw new IllegalArgumentException("Department cannot be null.");
+        }
         if (student == null) {
             throw new IllegalArgumentException("Student cannot be null.");
         }
@@ -356,17 +349,13 @@ public class CSV_handler implements Storable {
         if (studentId == null || studentId.trim().isEmpty()) {
             throw new IllegalArgumentException("Student ID cannot be empty.");
         }
-        if (department == null) {
-            throw new IllegalStateException(
-                    "Department must be loaded or written before updating grades.");
-        }
         if (department.findStudent(studentId) != student) {
             throw new IllegalArgumentException(
-                    "Student must belong to the current Department.");
+                    "Student must belong to the supplied Department.");
         }
         if (department.findModule(module.getCode()) != module) {
             throw new IllegalStateException(
-                    "Module must belong to the current Department.");
+                    "Module must belong to the supplied Department.");
         }
         Module studentModule = student.getRegisteredModule(module.getCode());
         if (studentModule == null || studentModule.getGrade() == null) {
@@ -445,19 +434,6 @@ public class CSV_handler implements Storable {
                     throw new IOException("Result file refers to unknown module: " + filename);
                 }
             }
-        }
-    }
-
-    private void requireEmptyDepartment(Department department) {
-        if (department == null) {
-            throw new IllegalArgumentException("Department cannot be null.");
-        }
-        if (!department.getProgrammes().isEmpty()
-                || !department.getModules().isEmpty()
-                || !department.getFaculties().isEmpty()
-                || !department.getStudents().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Department must be empty before loading persisted data.");
         }
     }
 
