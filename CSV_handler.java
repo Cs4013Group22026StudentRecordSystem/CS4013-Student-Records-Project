@@ -2,7 +2,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -47,7 +46,7 @@ public class CSV_handler implements Storable {
      * application's working directory.
      */
     public CSV_handler() {
-        this(Paths.get("data"));
+        this(Path.of("data")); // we do not need old way Paths.get() - they are identical
     }
 
     /**
